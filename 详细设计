@@ -1,0 +1,234 @@
+Windows待办事项桌面应用 - 简化版详细设计（专注Rust前8章）
+1. 整体架构设计
+1.1 系统架构图
+text
+┌─────────────────┐    内存数据交换    ┌──────────────────┐
+│  控制台前端     │ ◄───────────────► │   Rust核心逻辑   │
+│  (命令行交互)   │                   │                  │
+└─────────────────┘                   └──────────────────┘
+                                              │
+                                              ▼
+                                       ┌──────────────────┐
+                                       │  简单文件存储    │
+                                       │  (文本格式)      │
+                                       └──────────────────┘
+1.2 技术栈限制（仅使用Rust前8章内容）
+不使用 HTTP/REST API
+
+不使用 外部Web框架
+
+不使用 异步编程
+
+不使用 高级生命周期特性
+
+专注于: 结构体、枚举、模式匹配、错误处理、集合、模块系统
+
+2. 模块划分设计
+2.1 简化模块结构
+text
+src/
+├── main.rs              # 程序入口，用户交互逻辑
+├── todo.rs              # 核心数据结构和逻辑
+├── storage.rs           # 文件存储功能
+└── utils.rs             # 工具函数
+3. 数据存储设计
+3.1 简化文件格式（纯文本）
+text
+data/todos.txt 格式：
+# 简单的行格式：id|title|description|completed|priority
+1|学习Rust|完成第8章练习|false|high
+2|买菜|去超市买水果|false|medium
+3|会议|团队周会|true|low
+3.2 数据备份策略
+每次保存时备份前一个版本
+
+简单的文件复制机制
+
+手动备份/恢复功能
+
+4. 核心数据模型设计
+4.1 基础数据结构
+rust
+// 优先级枚举 - 使用基础枚举
+enum Priority {
+    Low,
+    Medium,
+    High,
+}
+
+// 待办事项结构体 - 仅使用基础字段
+struct Todo {
+    id: u32,                    // 基本整数ID
+    title: String,              // 字符串类型
+    description: String,        // 字符串类型
+    completed: bool,            // 布尔类型
+    priority: Priority,         // 枚举类型
+}
+
+// 待办事项管理器 - 使用基础集合类型
+struct TodoManager {
+    todos: Vec<Todo>,           // 向量集合
+    next_id: u32,               // 基础计数器
+}
+5. 核心功能设计
+5.1 基础CRUD操作
+创建: 添加新待办事项
+
+读取: 查看待办列表（支持筛选）
+
+更新: 标记完成/修改内容
+
+删除: 移除待办事项
+
+5.2 查询功能（使用迭代器基础功能）
+查看所有待办事项
+
+筛选未完成事项
+
+按优先级筛选
+
+关键词搜索（基础字符串匹配）
+
+5.3 统计功能
+待办事项总数统计
+
+完成率计算
+
+优先级分布统计
+
+6. 用户交互设计
+6.1 命令行界面菜单
+text
+=== 待办事项管理系统 ===
+1. 查看所有待办事项
+2. 添加新待办事项
+3. 标记完成
+4. 删除待办事项
+5. 搜索待办事项
+6. 查看统计信息
+7. 保存数据
+8. 加载数据
+0. 退出
+6.2 交互流程设计
+显示菜单选项
+
+读取用户输入（基础I/O操作）
+
+模式匹配处理不同选项
+
+调用相应业务逻辑
+
+显示结果并循环
+
+7. 文件存储设计
+7.1 简化存储格式
+每行代表一个待办事项
+
+使用管道符|分隔字段
+
+简单的字符串转义处理
+
+错误处理：文件不存在时的创建逻辑
+
+7.2 存储操作流程
+rust
+// 保存流程
+fn save_todos(todos: &Vec<Todo>) -> Result<(), String> {
+    // 1. 打开文件（基础文件操作）
+    // 2. 遍历todos向量
+    // 3. 格式化每行数据
+    // 4. 写入文件
+    // 5. 错误处理
+}
+
+// 加载流程
+fn load_todos() -> Result<Vec<Todo>, String> {
+    // 1. 检查文件存在性
+    // 2. 逐行读取
+    // 3. 解析字符串为Todo结构
+    // 4. 构建向量返回
+}
+8. 错误处理设计
+8.1 简化错误类型
+rust
+// 使用Result和String错误信息
+fn add_todo(&mut self, title: String) -> Result<u32, String> {
+    if title.is_empty() {
+        return Err("标题不能为空".to_string());
+    }
+    // ... 成功逻辑
+    Ok(new_id)
+}
+8.2 错误处理策略
+输入验证错误
+
+文件操作错误
+
+数据格式错误
+
+使用基础的Result类型处理
+
+9. 核心算法设计（专注基础语法）
+9.1 ID生成算法
+rust
+// 简单的自增ID
+impl TodoManager {
+    fn generate_id(&mut self) -> u32 {
+        let id = self.next_id;
+        self.next_id += 1;  // 基础算术运算
+        id
+    }
+}
+9.2 搜索算法
+rust
+// 使用基础迭代器和字符串方法
+fn search_todos(&self, keyword: &str) -> Vec<&Todo> {
+    self.todos.iter()
+        .filter(|todo| todo.title.contains(keyword) || todo.description.contains(keyword))
+        .collect()
+}
+9.3 统计算法
+rust
+// 使用迭代器的基础方法
+fn calculate_stats(&self) -> (usize, usize, f64) {
+    let total = self.todos.len();
+    let completed = self.todos.iter().filter(|todo| todo.completed).count();
+    let completion_rate = if total > 0 { completed as f64 / total as f64 * 100.0 } else { 0.0 };
+    (total, completed, completion_rate)
+}
+10. 代码组织设计
+10.1 模块划分原则
+main.rs: 程序入口和用户交互
+
+todo.rs: 核心数据结构和业务逻辑
+
+storage.rs: 文件存储相关功能
+
+utils.rs: 辅助函数和工具方法
+
+10.2 函数设计规范
+每个函数专注于单一职责
+
+使用有意义的函数名和变量名
+
+合理的参数和返回值设计
+
+基础的错误处理机制
+
+11. 学习重点覆盖
+11.1 前8章知识点应用
+变量和数据类型: 结构体、枚举、基本类型
+
+控制流: 循环、条件判断、模式匹配
+
+所有权系统: 引用、借用、生命周期基础
+
+结构体和枚举: 自定义数据类型
+
+模块系统: 代码组织和管理
+
+集合类型: Vec、HashMap的使用
+
+错误处理: Result和Option的基础使用
+
+泛型基础: 简单的泛型应用
