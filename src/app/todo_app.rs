@@ -1,18 +1,19 @@
 use iced::{
     widget::{button, column, container, row, text},
-    Alignment, Element, Font, Length, Theme,
+    Alignment, Element, Length, Sandbox,
 };
-use iced::executor::Default as Executor; // 导入 executor
 
 use crate::app::views::{add_todo, todo_list, statistics};
+
 use crate::app::components::buttons::{secondary_theme, primary_theme};
 
-// 定义中文字体常量
-const FONT_YAHEI: Font = Font::with_name("Microsoft YaHei");
 
 #[derive(Debug, Clone)]
 pub enum Message {
+    // 导航消息
     NavigateTo(Page),
+
+    // 子页面消息
     AddTodo(add_todo::Message),
     TodoList(todo_list::Message),
     Statistics(statistics::Message),
@@ -33,23 +34,16 @@ pub struct TodoApp {
     statistics_page: statistics::StatisticsPage,
 }
 
-// 改为实现 Application
-impl iced::Application for TodoApp {
+impl Sandbox for TodoApp {
     type Message = Message;
-    type Theme = Theme;
-    type Executor = iced::executor::Default;
-    type Flags = ();
 
-    fn new(_flags: ()) -> (Self, iced::Task<Message>) {
-        (
-            Self {
-                current_page: Page::TodoList,
-                add_todo_page: add_todo::AddTodoPage::new(),
-                todo_list_page: todo_list::TodoListPage::new(),
-                statistics_page: statistics::StatisticsPage::new(),
-            },
-            Task::none(),
-        )
+    fn new() -> Self {
+        Self {
+            current_page: Page::TodoList,
+            add_todo_page: add_todo::AddTodoPage::new(),
+            todo_list_page: todo_list::TodoListPage::new(),
+            statistics_page: statistics::StatisticsPage::new(),
+        }
     }
 
     fn title(&self) -> String {
@@ -60,22 +54,28 @@ impl iced::Application for TodoApp {
         }
     }
 
-    fn update(&mut self, message: Message) -> Task<Message> {
+    fn update(&mut self, message: Message) {
         match message {
             Message::NavigateTo(page) => {
                 self.current_page = page;
             }
             Message::AddTodo(msg) => {
+                // 在调用 update 之前检查消息
                 let should_refresh = matches!(msg, add_todo::Message::AddTodo);
+
                 self.add_todo_page.update(msg);
+
                 if should_refresh {
                     self.todo_list_page.refresh_data();
                     self.statistics_page.refresh_data();
                 }
             }
             Message::TodoList(msg) => {
+                // 在调用 update 之前检查消息
                 let should_refresh = matches!(msg, todo_list::Message::ToggleTodo(_));
+
                 self.todo_list_page.update(msg);
+
                 if should_refresh {
                     self.statistics_page.refresh_data();
                 }
@@ -84,7 +84,6 @@ impl iced::Application for TodoApp {
                 self.statistics_page.update(msg);
             }
         }
-        Task::none()
     }
 
     fn view(&self) -> Element<Message> {
@@ -97,8 +96,8 @@ impl iced::Application for TodoApp {
             .into()
     }
 
-    fn theme(&self) -> Theme {
-        Theme::Dark
+    fn theme(&self) -> iced::Theme {
+        iced::Theme::Dark
     }
 }
 
