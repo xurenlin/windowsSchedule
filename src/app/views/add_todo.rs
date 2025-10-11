@@ -3,6 +3,9 @@ use iced::{
     Alignment, Element, Length,
 };
 
+
+use crate::app::components::buttons::{secondary_theme, primary_theme};
+
 #[derive(Debug, Clone)]
 pub enum Message {
     TitleChanged(String),
@@ -145,7 +148,7 @@ impl AddTodoPage {
                         text(error)
                             .size(14)
                     )
-                    .style(container::error),
+                    .style(container_styles::error),
                     self.action_buttons(),
                 ]
                     .spacing(10)
@@ -160,7 +163,7 @@ impl AddTodoPage {
                         text(format!("✅ 任务添加成功! ID: {}", id))
                             .size(14)
                     )
-                    .style(container::success),
+                    .style(container_styles::success),
                     self.action_buttons(),
                 ]
                     .spacing(10)
@@ -178,7 +181,7 @@ impl AddTodoPage {
             )
             .on_press(Message::ClearForm)
             .padding(10)
-            .style(button::secondary),
+            .style(secondary_theme()),
 
             button(
                 text("✅ 添加任务")
@@ -186,9 +189,9 @@ impl AddTodoPage {
             .on_press(Message::AddTodo)
             .padding(10)
             .style(if self.title.trim().is_empty() {
-                button::secondary
+                secondary_theme()
             } else {
-                button::primary
+                primary_theme()
             }),
         ]
             .spacing(10)
@@ -202,9 +205,9 @@ impl AddTodoPage {
             .on_press(Message::PriorityChanged(priority))
             .padding(8)
             .style(if is_selected {
-                button::primary
+                primary_theme()
             } else {
-                button::secondary
+                secondary_theme()
             })
             .into()
     }
@@ -216,30 +219,32 @@ impl AddTodoPage {
     }
 }
 
-mod container {
+mod container_styles {
     use iced::{Background, Color, Theme};
     use iced::widget::container;
 
-    pub fn error(theme: &Theme) -> container::Appearance {
-        let palette = theme.extended_palette();
-
+    pub fn error(_theme: &Theme) -> container::Appearance {
         container::Appearance {
             background: Some(Background::Color(Color::from_rgb(1.0, 0.8, 0.8))),
-            border_radius: 8.0.into(),
-            border_width: 1.0,
-            border_color: Color::from_rgb(1.0, 0.3, 0.3),
+            // 对于较新版本的 Iced，使用 border.radius
+            border: iced::Border {
+                radius: 8.0.into(),
+                width: 1.0,
+                color: Color::from_rgb(1.0, 0.3, 0.3),
+            },
             ..Default::default()
         }
     }
 
-    pub fn success(theme: &Theme) -> container::Appearance {
-        let palette = theme.extended_palette();
-
+    pub fn success(_theme: &Theme) -> container::Appearance {
         container::Appearance {
             background: Some(Background::Color(Color::from_rgb(0.8, 1.0, 0.8))),
-            border_radius: 8.0.into(),
-            border_width: 1.0,
-            border_color: Color::from_rgb(0.3, 1.0, 0.3),
+            // 对于较新版本的 Iced，使用 border.radius
+            border: iced::Border {
+                radius: 8.0.into(),
+                width: 1.0,
+                color: Color::from_rgb(0.3, 1.0, 0.3),
+            },
             ..Default::default()
         }
     }

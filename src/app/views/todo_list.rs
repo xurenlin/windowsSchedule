@@ -1,9 +1,9 @@
 use iced::{
-    widget::{button, checkbox, column, container, row, scrollable, text, text_input},
+    widget::{button, checkbox, column, container, row, scrollable,Column, text, text_input},
     Alignment, Element, Length,
 };
-
-use crate::models::todo::{Todo, Priority};
+use crate::app::components::buttons::{secondary_theme, primary_theme, danger_theme};
+pub use crate::models::todo::{Todo, Priority};
 
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -110,7 +110,7 @@ impl TodoListPage {
 
         let refresh_button = button("🔄 刷新")
             .on_press(Message::Refresh)
-            .style(button::secondary);
+            .style(secondary_theme());
 
         row![
             search_input,
@@ -132,7 +132,7 @@ impl TodoListPage {
                     text("没有找到任务！").size(20),
                     button("点击刷新")
                         .on_press(Message::Refresh)
-                        .style(button::secondary),
+                        .style(secondary_theme()),
                 ]
                     .spacing(10)
                     .align_items(Alignment::Center),
@@ -145,11 +145,11 @@ impl TodoListPage {
         }
 
         scrollable(
-            column(
+            Column::with_children(
                 filtered_todos
                     .iter()
                     .map(|todo| self.view_todo_item(todo))
-                    .collect(),
+                    .collect::<Vec<Element<Message>>>(),
             )
                 .spacing(10),
         )
@@ -164,36 +164,39 @@ impl TodoListPage {
             Priority::Low => "📝",
         };
 
+        // 复制 id 到局部变量
+        let todo_id = todo.id;
+
         container(
             column![
-                row![
-                    checkbox("", todo.completed)
-                        .on_toggle(move |_| Message::ToggleTodo(todo.id))
-                        .size(18),
-                    text(&todo.title)
-                        .size(16)
-                        .width(Length::Fill),
-                    text(priority_icon),
-                    button("✏️").on_press(Message::EditTodo(todo.id)),
-                    button("🗑️")
-                        .on_press(Message::DeleteTodo(todo.id))
-                        .style(button::destructive),
-                ]
-                .spacing(10)
-                .align_items(Alignment::Center),
-                if !todo.description.is_empty() {
-                    container(
-                        text(&todo.description)
-                            .size(14)
-                    )
-                    .padding([0, 0, 0, 30])
-                } else {
-                    container(text(""))
-                },
+            row![
+                checkbox("", todo.completed)
+                    .on_toggle(move |_| Message::ToggleTodo(todo_id))  // 使用复制的 id
+                    .size(18),
+                text(&todo.title)
+                    .size(16)
+                    .width(Length::Fill),
+                text(priority_icon),
+                button("✏️").on_press(Message::EditTodo(todo_id)),  // 使用复制的 id
+                button("🗑️")
+                    .on_press(Message::DeleteTodo(todo_id))  // 使用复制的 id
+                    .style(danger_theme()),
             ]
+            .spacing(10)
+            .align_items(Alignment::Center),
+            if !todo.description.is_empty() {
+                container(
+                    text(&todo.description)
+                        .size(14)
+                )
+                .padding([0, 0, 0, 30])
+            } else {
+                container(text(""))
+            },
+        ]
                 .spacing(5),
         )
-            .style(container::bordered_box)
+            .style(container_styles::bordered_box)
             .padding(15)
             .into()
     }
@@ -205,9 +208,9 @@ impl TodoListPage {
             .on_press(Message::FilterChanged(filter))
             .padding(8)
             .style(if is_selected {
-                button::primary
+                primary_theme()
             } else {
-                button::secondary
+                secondary_theme()
             })
             .into()
     }
@@ -255,7 +258,7 @@ impl TodoListPage {
     }
 }
 
-mod container {
+mod container_styles {
     use iced::{Background, Color, Theme};
     use iced::widget::container;
 
@@ -263,10 +266,13 @@ mod container {
         let palette = theme.extended_palette();
 
         container::Appearance {
-            background: Some(Background::Color(palette.background.weak.color)),
-            border_radius: 8.0.into(),
-            border_width: 1.0,
-            border_color: palette.background.strong.color,
+            background: Some(Background::Color(Color::from_rgb(0.8, 1.0, 0.8))),
+            // 对于较新版本的 Iced，使用 border.radius
+            border: iced::Border {
+                radius: 8.0.into(),
+                width: 1.0,
+                color: palette.background.strong.color,
+            },
             ..Default::default()
         }
     }

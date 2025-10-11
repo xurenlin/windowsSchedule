@@ -1,16 +1,18 @@
 use iced::{
     widget::{button, column, container, row, text},
-    Alignment, Element, Length, Sandbox,
+    Alignment, Element, Font, Length, Theme,
 };
+use iced::executor::Default as Executor; // 导入 executor
 
 use crate::app::views::{add_todo, todo_list, statistics};
+use crate::app::components::buttons::{secondary_theme, primary_theme};
+
+// 定义中文字体常量
+const FONT_YAHEI: Font = Font::with_name("Microsoft YaHei");
 
 #[derive(Debug, Clone)]
 pub enum Message {
-    // 导航消息
     NavigateTo(Page),
-
-    // 子页面消息
     AddTodo(add_todo::Message),
     TodoList(todo_list::Message),
     Statistics(statistics::Message),
@@ -31,16 +33,23 @@ pub struct TodoApp {
     statistics_page: statistics::StatisticsPage,
 }
 
-impl Sandbox for TodoApp {
+// 改为实现 Application
+impl iced::Application for TodoApp {
     type Message = Message;
+    type Theme = Theme;
+    type Executor = iced::executor::Default;
+    type Flags = ();
 
-    fn new() -> Self {
-        Self {
-            current_page: Page::TodoList,
-            add_todo_page: add_todo::AddTodoPage::new(),
-            todo_list_page: todo_list::TodoListPage::new(),
-            statistics_page: statistics::StatisticsPage::new(),
-        }
+    fn new(_flags: ()) -> (Self, iced::Task<Message>) {
+        (
+            Self {
+                current_page: Page::TodoList,
+                add_todo_page: add_todo::AddTodoPage::new(),
+                todo_list_page: todo_list::TodoListPage::new(),
+                statistics_page: statistics::StatisticsPage::new(),
+            },
+            Task::none(),
+        )
     }
 
     fn title(&self) -> String {
@@ -51,25 +60,23 @@ impl Sandbox for TodoApp {
         }
     }
 
-    fn update(&mut self, message: Message) {
+    fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::NavigateTo(page) => {
                 self.current_page = page;
             }
             Message::AddTodo(msg) => {
+                let should_refresh = matches!(msg, add_todo::Message::AddTodo);
                 self.add_todo_page.update(msg);
-
-                // 如果添加任务成功，刷新其他页面的数据
-                if let add_todo::Message::AddTodo = msg {
+                if should_refresh {
                     self.todo_list_page.refresh_data();
                     self.statistics_page.refresh_data();
                 }
             }
             Message::TodoList(msg) => {
+                let should_refresh = matches!(msg, todo_list::Message::ToggleTodo(_));
                 self.todo_list_page.update(msg);
-
-                // 如果任务状态改变，刷新统计页面
-                if let todo_list::Message::ToggleTodo(_) = msg {
+                if should_refresh {
                     self.statistics_page.refresh_data();
                 }
             }
@@ -77,6 +84,7 @@ impl Sandbox for TodoApp {
                 self.statistics_page.update(msg);
             }
         }
+        Task::none()
     }
 
     fn view(&self) -> Element<Message> {
@@ -89,8 +97,8 @@ impl Sandbox for TodoApp {
             .into()
     }
 
-    fn theme(&self) -> iced::Theme {
-        iced::Theme::Dark
+    fn theme(&self) -> Theme {
+        Theme::Dark
     }
 }
 
@@ -111,9 +119,9 @@ impl TodoApp {
         button(text(label))
             .on_press(Message::NavigateTo(page))
             .style(if is_active {
-                button::primary
+                secondary_theme()
             } else {
-                button::secondary
+                primary_theme()
             })
             .into()
     }

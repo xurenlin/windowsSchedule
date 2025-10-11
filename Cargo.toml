@@ -7,3 +7,18 @@ edition = "2024"
 iced = { version = "0.12", features = ["image", "svg"] }
 serde = { version = "1.0", features = ["derive"] }
 chrono = "0.4"
+
+
+
+# 添加打包配置
+[package.metadata.bundle]
+name = "Windows Schedule"
+identifier = "com.windows.schedule"
+version = "0.1.0"
+authors = ["Your Name <your@email.com>"]
+category = "Office"
+
+# Windows 特定配置
+[package.metadata.bundle.windows]
+console = false  # 不显示控制台窗口
+icon = ["assets/icon.ico"]  # 应用图标

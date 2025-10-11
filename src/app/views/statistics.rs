@@ -3,6 +3,9 @@ use iced::{
     Alignment, Element, Length,
 };
 
+use crate::app::components::buttons::{secondary_theme, primary_theme};
+
+
 #[derive(Debug, Clone)]
 pub enum Message {
     RefreshStats,
@@ -72,10 +75,10 @@ impl StatisticsPage {
         let action_buttons = row![
             button("🔄 刷新统计")
                 .on_press(Message::RefreshStats)
-                .style(button::secondary),
+                .style(secondary_theme()),
             button("📤 导出数据")
                 .on_press(Message::ExportData)
-                .style(button::primary),
+                .style(primary_theme()),
         ]
             .spacing(10);
 
@@ -139,7 +142,7 @@ impl StatisticsPage {
                 .align_items(Alignment::Center),
         )
             .padding(20)
-            .style(container::card)
+            .style(container_styles::card)
             .into()
     }
 
@@ -153,7 +156,7 @@ impl StatisticsPage {
                 .align_items(Alignment::Center),
         )
             .padding(20)
-            .style(container::card)
+            .style(container_styles::card)
             .into()
     }
 
@@ -173,7 +176,7 @@ impl StatisticsPage {
     }
 }
 
-mod container {
+mod container_styles {
     use iced::{Background, Color, Theme};
     use iced::widget::container;
 
@@ -181,10 +184,13 @@ mod container {
         let palette = theme.extended_palette();
 
         container::Appearance {
-            background: Some(Background::Color(palette.background.weak.color)),
-            border_radius: 12.0.into(),
-            border_width: 1.0,
-            border_color: palette.background.strong.color,
+            background: Some(Background::Color(Color::from_rgb(0.8, 1.0, 0.8))),
+            // 对于较新版本的 Iced，使用 border.radius
+            border: iced::Border {
+                radius: 8.0.into(),
+                width: 1.0,
+                color: palette.background.strong.color,
+            },
             ..Default::default()
         }
     }
