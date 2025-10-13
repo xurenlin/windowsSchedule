@@ -9,7 +9,6 @@ serde = { version = "1.0", features = ["derive"] }
 chrono = "0.4"
 
 
-
 # 添加打包配置
 [package.metadata.bundle]
 name = "Windows Schedule"
